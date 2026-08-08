@@ -56,6 +56,14 @@ runs:
         aws-secret-access-key: ${{ inputs.aws_secret_access_key }}
         aws-region: ${{ inputs.aws_region }}
 
+    - name: CDK bootstrap
+      shell: bash
+      working-directory: services/api/infra
+      env:
+        CDK_DEFAULT_ACCOUNT: ${{ inputs.aws_account_id }}
+        CDK_DEFAULT_REGION: ${{ inputs.aws_region }}
+      run: npx cdk bootstrap "aws://${CDK_DEFAULT_ACCOUNT}/${CDK_DEFAULT_REGION}"
+
     - name: CDK deploy
       id: cdk
       shell: bash
