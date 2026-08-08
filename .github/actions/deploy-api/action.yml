@@ -1,0 +1,102 @@
+name: Deploy Plate API
+description: Typecheck, CDK deploy, and /health smoke test
+
+inputs:
+  plate_env:
+    description: CDK context env (dev or prod)
+    required: true
+  github_environment:
+    description: Label for the job summary
+    required: true
+  aws_access_key_id:
+    description: AWS access key id
+    required: true
+  aws_secret_access_key:
+    description: AWS secret access key
+    required: true
+  aws_region:
+    description: AWS region
+    required: false
+    default: eu-north-1
+  aws_account_id:
+    description: AWS account id for CDK
+    required: true
+
+outputs:
+  api_url:
+    description: Deployed Function URL
+    value: ${{ steps.cdk.outputs.api_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 10.9.0
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Typecheck API + contracts
+      shell: bash
+      run: pnpm --filter @plate/contracts typecheck && pnpm --filter @plate/api typecheck && pnpm --filter @plate/api-infra typecheck
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ inputs.aws_access_key_id }}
+        aws-secret-access-key: ${{ inputs.aws_secret_access_key }}
+        aws-region: ${{ inputs.aws_region }}
+
+    - name: CDK deploy
+      id: cdk
+      shell: bash
+      working-directory: services/api/infra
+      env:
+        PLATE_ENV: ${{ inputs.plate_env }}
+        CDK_DEFAULT_ACCOUNT: ${{ inputs.aws_account_id }}
+        CDK_DEFAULT_REGION: ${{ inputs.aws_region }}
+      run: |
+        npx cdk deploy "PlateApi-${PLATE_ENV}" \
+          --context env="${PLATE_ENV}" \
+          --require-approval never \
+          --outputs-file cdk-outputs.json
+
+        echo "api_url=$(jq -r '.[].ApiUrl' cdk-outputs.json)" >> "$GITHUB_OUTPUT"
+
+    - name: Smoke test /health
+      shell: bash
+      env:
+        API_URL: ${{ steps.cdk.outputs.api_url }}
+      run: |
+        set -euo pipefail
+        URL="${API_URL%/}/health"
+        echo "GET $URL"
+        for i in 1 2 3 4 5; do
+          if curl -fsS --max-time 15 "$URL" | tee /tmp/health.json; then
+            jq -e '.ok == true' /tmp/health.json
+            exit 0
+          fi
+          sleep 5
+        done
+        echo "Health check failed"
+        exit 1
+
+    - name: Summary
+      shell: bash
+      run: |
+        {
+          echo "## Plate API deploy (${{ inputs.plate_env }})"
+          echo ""
+          echo "- **Environment:** \`${{ inputs.github_environment }}\`"
+          echo "- **URL:** ${{ steps.cdk.outputs.api_url }}"
+          echo "- **Commit:** \`${{ github.sha }}\`"
+        } >> "$GITHUB_STEP_SUMMARY"

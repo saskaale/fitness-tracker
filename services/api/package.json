@@ -1,0 +1,26 @@
+{
+  "name": "@plate/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "echo \"no api tests yet\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.1",
+    "@plate/contracts": "workspace:*",
+    "dotenv": "^16.5.0",
+    "hono": "^4.7.7",
+    "openai": "^4.104.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}

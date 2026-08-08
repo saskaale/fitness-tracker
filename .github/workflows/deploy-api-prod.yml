@@ -1,0 +1,38 @@
+name: Deploy API — master (prod)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/api/**"
+      - "packages/contracts/**"
+      - "pnpm-lock.yaml"
+      - ".github/actions/deploy-api/**"
+      - ".github/workflows/deploy-api-prod.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy prod
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy API
+        uses: ./.github/actions/deploy-api
+        with:
+          plate_env: prod
+          github_environment: production
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: ${{ vars.AWS_REGION || 'eu-north-1' }}
+          aws_account_id: ${{ vars.AWS_ACCOUNT_ID }}

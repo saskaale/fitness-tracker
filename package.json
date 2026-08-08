@@ -1,0 +1,21 @@
+{
+  "name": "plate",
+  "private": true,
+  "packageManager": "pnpm@10.9.0",
+  "scripts": {
+    "mobile": "pnpm --filter @plate/mobile",
+    "mobile:start": "pnpm --filter @plate/mobile start",
+    "mobile:ios": "pnpm --filter @plate/mobile ios",
+    "mobile:android": "pnpm --filter @plate/mobile android",
+    "api:dev": "pnpm --filter @plate/api dev",
+    "api:start": "pnpm --filter @plate/api start",
+    "api:deploy:dev": "pnpm --filter @plate/api-infra exec cdk deploy PlateApi-dev --context env=dev --require-approval never",
+    "api:deploy:prod": "pnpm --filter @plate/api-infra exec cdk deploy PlateApi-prod --context env=prod --require-approval never",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

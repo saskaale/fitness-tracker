@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Plate",
+    "slug": "plate",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "plate",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.plate.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF9F7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "app.plate.mobile"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-localization",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Plate uses your photos to estimate meal nutrition.",
+          "cameraPermission": "Plate uses the camera to photograph meals for nutrition estimates."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Plate uses the camera to photograph meals for nutrition estimates.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:8787",
+      "plateDevSecret": "dev-secret-change-me"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
