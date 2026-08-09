@@ -39,14 +39,23 @@ pnpm install
 cp services/api/.env.example services/api/.env
 # set OPENAI_API_KEY and optionally PLATE_DEV_SECRET
 
-pnpm api:dev          # http://localhost:8787
+pnpm api:dev          # http://localhost:8787 (optional local API)
 pnpm mobile:start     # Expo
 ```
 
-On a physical phone, point the app at your PC:
+### API URLs
+
+| Env | URL |
+| --- | --- |
+| Dev | `https://7rkvhi7yo6r3s443sr4idyclmu0dbryp.lambda-url.eu-north-1.on.aws/` |
+| Prod | `https://o6ltgysyu6e7zkslgx5zehqx5e0gwbku.lambda-url.eu-north-1.on.aws/` |
+
+Mobile defaults to **dev**. Override with:
 
 ```bash
-EXPO_PUBLIC_API_URL=http://192.168.1.20:8787
+cp apps/mobile/.env.example apps/mobile/.env
+# or:
+EXPO_PUBLIC_API_URL=https://o6ltgysyu6e7zkslgx5zehqx5e0gwbku.lambda-url.eu-north-1.on.aws/
 EXPO_PUBLIC_PLATE_DEV_SECRET=dev-secret-change-me
 ```
 

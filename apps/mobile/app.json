@@ -56,7 +56,7 @@
       ]
     ],
     "extra": {
-      "apiUrl": "http://localhost:8787",
+      "apiUrl": "https://7rkvhi7yo6r3s443sr4idyclmu0dbryp.lambda-url.eu-north-1.on.aws/",
       "plateDevSecret": "dev-secret-change-me"
     },
     "experiments": {

@@ -1,22 +1,29 @@
 import Constants from "expo-constants";
 
+const DEV_API_URL =
+  "https://7rkvhi7yo6r3s443sr4idyclmu0dbryp.lambda-url.eu-north-1.on.aws/";
+
 const extra = Constants.expoConfig?.extra as
   | { apiUrl?: string; plateDevSecret?: string }
   | undefined;
 
-/** Local API default; on a physical device set EXPO_PUBLIC_API_URL to your LAN IP. */
+function env(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value ? value : undefined;
+}
+
+/** Deployed dev API by default; override with EXPO_PUBLIC_API_URL. */
 export function getApiUrl(): string {
   return (
-    process.env.EXPO_PUBLIC_API_URL ??
-    extra?.apiUrl ??
-    "http://localhost:8787"
+    env("EXPO_PUBLIC_API_URL") ??
+    (extra?.apiUrl?.trim() || DEV_API_URL)
   );
 }
 
 export function getDevSecret(): string {
   return (
-    process.env.EXPO_PUBLIC_PLATE_DEV_SECRET ??
-    extra?.plateDevSecret ??
+    env("EXPO_PUBLIC_PLATE_DEV_SECRET") ??
+    extra?.plateDevSecret?.trim() ??
     "dev-secret-change-me"
   );
 }
