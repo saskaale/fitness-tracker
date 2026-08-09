@@ -64,6 +64,19 @@ runs:
         CDK_DEFAULT_REGION: ${{ inputs.aws_region }}
       run: npx cdk bootstrap "aws://${CDK_DEFAULT_ACCOUNT}/${CDK_DEFAULT_REGION}"
 
+    - name: Verify Secrets Manager secrets
+      shell: bash
+      env:
+        PLATE_ENV: ${{ inputs.plate_env }}
+        AWS_REGION: ${{ inputs.aws_region }}
+      run: |
+        set -euo pipefail
+        for name in "plate/${PLATE_ENV}/openai-api-key" "plate/${PLATE_ENV}/dev-secret"; do
+          echo "Checking secret: ${name} (region=${AWS_REGION})"
+          aws secretsmanager describe-secret --secret-id "${name}" --region "${AWS_REGION}" \
+            --query '{Name:Name,ARN:ARN}' --output table
+        done
+
     - name: CDK deploy
       id: cdk
       shell: bash
