@@ -63,7 +63,10 @@ export function createApp() {
       const status = errorStatus(err);
       const message = err instanceof Error ? err.message : "Unknown error";
       console.error("[analyze/text]", message);
-      return c.json({ error: message }, status as 400 | 401 | 404 | 422 | 500 | 503);
+      return c.json(
+        { error: message },
+        status as 400 | 401 | 404 | 422 | 500 | 503,
+      );
     }
   });
 
@@ -76,7 +79,10 @@ export function createApp() {
       const status = errorStatus(err);
       const message = err instanceof Error ? err.message : "Unknown error";
       console.error("[analyze/photo]", message);
-      return c.json({ error: message }, status as 400 | 401 | 404 | 422 | 500 | 503);
+      return c.json(
+        { error: message },
+        status as 400 | 401 | 404 | 422 | 500 | 503,
+      );
     }
   });
 
@@ -89,7 +95,10 @@ export function createApp() {
       const status = errorStatus(err);
       const message = err instanceof Error ? err.message : "Unknown error";
       console.error("[ground]", message);
-      return c.json({ error: message }, status as 400 | 401 | 404 | 422 | 500 | 503);
+      return c.json(
+        { error: message },
+        status as 400 | 401 | 404 | 422 | 500 | 503,
+      );
     }
   });
 
