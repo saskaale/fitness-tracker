@@ -46,15 +46,15 @@ export type AnalyzeResult = {
 /** @deprecated use AnalyzeResult */
 export type AnalyzeTextResult = AnalyzeResult;
 
-function client() {
+async function client() {
   return new OpenAI({
-    apiKey: env.openaiApiKey(),
+    apiKey: await env.openaiApiKey(),
     timeout: 20_000,
   });
 }
 
 export async function moderateText(text: string): Promise<{ flagged: boolean; categories: string[] }> {
-  const openai = client();
+  const openai = await client();
   const mod = await openai.moderations.create({
     model: "omni-moderation-latest",
     input: text,
@@ -70,7 +70,7 @@ export async function moderateText(text: string): Promise<{ flagged: boolean; ca
 export async function moderateImageBase64(
   imageBase64: string,
 ): Promise<{ flagged: boolean; categories: string[] }> {
-  const openai = client();
+  const openai = await client();
   const dataUrl = imageBase64.startsWith("data:")
     ? imageBase64
     : `data:image/jpeg;base64,${imageBase64}`;
@@ -92,7 +92,7 @@ export async function moderateImageBase64(
 }
 
 export async function analyzeTextWithOpenAI(input: AnalyzeTextInput): Promise<AnalyzeResult> {
-  const openai = client();
+  const openai = await client();
   const model = env.openaiModel();
   const started = Date.now();
 
@@ -127,7 +127,7 @@ export async function analyzeTextWithOpenAI(input: AnalyzeTextInput): Promise<An
 }
 
 export async function analyzePhotoWithOpenAI(input: AnalyzePhotoInput): Promise<AnalyzeResult> {
-  const openai = client();
+  const openai = await client();
   const model = env.openaiModel();
   const started = Date.now();
   const imageUrl = input.imageBase64.startsWith("data:")

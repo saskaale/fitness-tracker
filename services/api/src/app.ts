@@ -33,7 +33,7 @@ export function createApp() {
   app.use("/v1/*", async (c, next) => {
     const secret = c.req.header("x-plate-dev-secret");
     const deviceId = c.req.header("x-device-id");
-    if (!secret || secret !== env.plateDevSecret()) {
+    if (!secret || secret !== (await env.plateDevSecret())) {
       return c.json({ error: "Unauthorized" }, 401);
     }
     if (!deviceId || deviceId.length < 8) {

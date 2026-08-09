@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction, OutputFormat } from "aws-cdk-lib/aws-lambda-nodejs";
+import * as secretsmanager from "aws-cdk-lib/aws-secretsmanager";
 import { Construct } from "constructs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,14 +14,9 @@ export type PlateApiStackProps = cdk.StackProps & {
 
 /**
  * Minimal API stack: Lambda (Hono) + Function URL.
- * Secrets are resolved by name at deploy time (CloudFormation dynamic refs)
- * and must already exist in the stack account/region:
+ * Secrets must already exist; Lambda reads them at runtime by name:
  *   - plate/{env}/openai-api-key
  *   - plate/{env}/dev-secret
- *
- * Use SecretValue.secretsManager(name) — not fromSecretNameV2().secretValue —
- * so CFN looks up by name. Partial ARNs (missing the -XXXXXX suffix) often
- * cause ResourceNotFoundException even when the secret exists.
  */
 export class PlateApiStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: PlateApiStackProps) {
@@ -33,6 +29,17 @@ export class PlateApiStack extends cdk.Stack {
     const openaiSecretName = `plate/${environmentName}/openai-api-key`;
     const plateSecretName = `plate/${environmentName}/dev-secret`;
 
+    const openaiSecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      "OpenAiSecret",
+      openaiSecretName,
+    );
+    const plateSecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      "PlateDevSecret",
+      plateSecretName,
+    );
+
     const fn = new NodejsFunction(this, "AnalyzeFn", {
       functionName: `plate-api-${environmentName}`,
       entry: path.join(__dirname, "../../src/lambda.ts"),
@@ -43,8 +50,8 @@ export class PlateApiStack extends cdk.Stack {
       environment: {
         OPENAI_MODEL: openaiModel,
         AI_ENABLED: "true",
-        OPENAI_API_KEY: cdk.SecretValue.secretsManager(openaiSecretName).unsafeUnwrap(),
-        PLATE_DEV_SECRET: cdk.SecretValue.secretsManager(plateSecretName).unsafeUnwrap(),
+        OPENAI_API_KEY_SECRET_NAME: openaiSecretName,
+        PLATE_DEV_SECRET_NAME: plateSecretName,
         PLATE_ENV: environmentName,
       },
       bundling: {
@@ -52,11 +59,15 @@ export class PlateApiStack extends cdk.Stack {
         sourceMap: true,
         target: "node20",
         format: OutputFormat.CJS,
-        externalModules: ["@aws-sdk/*"],
+        // Bundle Secrets Manager client (not in Node 20 Lambda runtime).
+        externalModules: [],
       },
       depsLockFilePath: path.join(__dirname, "../../../../pnpm-lock.yaml"),
       projectRoot: path.join(__dirname, "../../../.."),
     });
+
+    openaiSecret.grantRead(fn);
+    plateSecret.grantRead(fn);
 
     const url = fn.addFunctionUrl({
       authType: lambda.FunctionUrlAuthType.NONE,

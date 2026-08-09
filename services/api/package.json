@@ -11,6 +11,7 @@
     "test": "echo \"no api tests yet\""
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.840.0",
     "@hono/node-server": "^1.14.1",
     "@plate/contracts": "workspace:*",
     "dotenv": "^16.5.0",
